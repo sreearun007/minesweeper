@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Minesweeper</title>
+  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="A modern Minesweeper game with multiple difficulty levels">
+</head>
+<body>
+  <div class="app-container compact">
+    <header class="header">
+      <h1>🎮 Minesweeper</h1>
+      <div class="header-controls">
+        <button id="theme-toggle" class="icon-btn" title="Toggle theme">🌙</button>
+        <button id="settings-btn" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="game-layout">
+        <div class="sidebar">
+          <!-- Difficulty Selection -->
+          <div class="difficulty-section">
+            <div class="difficulty-buttons">
+              <button class="difficulty-btn active" data-difficulty="easy">Easy</button>
+              <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+              <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+            </div>
+          </div>
+
+          <!-- Game Info -->
+          <div class="game-info">
+            <div class="info-item">
+              <span class="info-icon">💣</span>
+              <span id="mine-count">10</span>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">🚩</span>
+              <span id="flag-count">0</span>
+            </div>
+            <div class="timer-container">
+              <span class="info-icon">⏱</span>
+              <span id="timer">000</span>
+            </div>
+          </div>
+          
+          <!-- Game Controls -->
+          <div class="game-controls">
+            <button id="face-btn" class="face-btn" title="New Game">🙂</button>
+            <button id="hint-btn" class="btn btn-secondary" title="Get hint">💡</button>
+            <div id="game-status-text" style="display: none;">Ready to play</div>
+          </div>
+          
+          <!-- Quick Stats -->
+          <div class="quick-stats">
+            <div class="stat-item">
+              <span class="stat-label">Win Rate:</span>
+              <span id="win-rate">0%</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Best:</span>
+              <span id="best-time">--:--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Board -->
+        <div class="game-board-container">
+          <div id="board" class="board"></div>
+          <div id="game-overlay" class="game-overlay" style="display: none;">
+            <div class="overlay-content">
+              <div id="overlay-message"></div>
+              <button id="new-game-btn" class="btn btn-primary">New Game</button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- End of game-layout -->
+    </main>
+    
+    <!-- Hidden elements to prevent JS errors -->
+    <div id="custom-settings" style="display: none;">
+      <input type="number" id="custom-width" value="16">
+      <input type="number" id="custom-height" value="16">
+      <input type="number" id="custom-mines" value="40">
+      <button id="apply-custom">Apply</button>
+    </div>
+    <button id="sound-toggle" style="display: none;"></button>
+    <button id="stats-btn" style="display: none;"></button>
+    <button id="pause-btn" style="display: none;"></button>
+    <button id="auto-flag-btn" style="display: none;"></button>
+    <div id="games-played" style="display: none;">0</div>
+
+    <!-- Modals -->
+    <div id="stats-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>📊 Statistics</h2>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="detailed-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚙️ Settings</h2>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-group">
+            <label class="setting-label">
+              <input type="checkbox" id="sound-enabled" checked>
+              <span>Sound Effects</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <label class="setting-label">
+              <input type="checkbox" id="animations-enabled" checked>
+              <span>Animations</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <label class="setting-label">
+              <input type="checkbox" id="question-marks-enabled">
+              <span>Question Marks</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <label class="setting-label">
+              <input type="checkbox" id="auto-flag-enabled">
+              <span>Auto-flag when safe</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <label class="setting-label">
+              <input type="checkbox" id="keyboard-navigation" checked>
+              <span>Keyboard Navigation</span>
+            </label>
+          </div>
+          <div class="setting-group">
+            <button id="reset-stats" class="btn btn-danger">Reset All Statistics</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

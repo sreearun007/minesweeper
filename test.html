@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minesweeper Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    #board {
+      display: grid;
+      grid-template-columns: repeat(9, 30px);
+      gap: 2px;
+      margin: 20px 0;
+    }
+    
+    .cell {
+      width: 30px;
+      height: 30px;
+      background: #ccc;
+      border: 1px solid #999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    .revealed {
+      background: #eee;
+    }
+    
+    .mine {
+      background: #f87171;
+    }
+    
+    .flagged {
+      background: #fde047;
+    }
+  </style>
+</head>
+<body>
+  <h1>Minesweeper Test</h1>
+  <div id="controls">
+    <button id="new-game">New Game</button>
+    <span id="mine-count">Mines: 10</span>
+    <span id="timer">Time: 0</span>
+  </div>
+  <div id="board"></div>
+  
+  <script>
+    // Simple Minesweeper implementation
+    const board = document.getElementById('board');
+    const mineCountDisplay = document.getElementById('mine-count');
+    const timerDisplay = document.getElementById('timer');
+    const newGameButton = document.getElementById('new-game');
+    
+    let size = 9;
+    let minesCount = 10;
+    let cells = [];
+    let minePositions = [];
+    let flags = 0;
+    let revealed = 0;
+    let timer = 0;
+    let timerInterval;
+    let gameOver = false;
+    
+    function init() {
+      gameOver = false;
+      clearInterval(timerInterval);
+      timer = 0;
+      revealed = 0;
+      flags = 0;
+      timerDisplay.textContent = `Time: 0`;
+      mineCountDisplay.textContent = `Mines: ${minesCount}`;
+      board.innerHTML = '';
+      cells = [];
+      minePositions = [];
+      
+      // Place mines
+      while (minePositions.length < minesCount) {
+        const pos = Math.floor(Math.random() * size * size);
+        if (!minePositions.includes(pos)) minePositions.push(pos);
+      }
+      
+      // Create cells
+      for (let i = 0; i < size * size; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.dataset.index = i;
+        cell.addEventListener('click', reveal);
+        cell.addEventListener('contextmenu', flag);
+        board.appendChild(cell);
+        cells.push(cell);
+      }
+      
+      // Start timer
+      timerInterval = setInterval(() => {
+        timer++;
+        timerDisplay.textContent = `Time: ${timer}`;
+      }, 1000);
+    }
+    
+    function getNeighbors(index) {
+      const neighbors = [];
+      const x = index % size;
+      const y = Math.floor(index / size);
+      
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && nx < size && ny >= 0 && ny < size) {
+            neighbors.push(ny * size + nx);
+          }
+        }
+      }
+      
+      return neighbors;
+    }
+    
+    function countMines(index) {
+      return getNeighbors(index).filter(i => minePositions.includes(i)).length;
+    }
+    
+    function reveal(e) {
+      if (gameOver) return;
+      
+      const index = parseInt(e.target.dataset.index);
+      const cell = cells[index];
+      
+      if (cell.classList.contains('revealed') || cell.classList.contains('flagged')) return;
+      
+      cell.classList.add('revealed');
+      revealed++;
+      
+      if (minePositions.includes(index)) {
+        cell.classList.add('mine');
+        cell.textContent = '💣';
+        clearInterval(timerInterval);
+        revealAllMines();
+        gameOver = true;
+        alert('Game Over!');
+        return;
+      }
+      
+      const count = countMines(index);
+      if (count > 0) {
+        cell.textContent = count;
+      } else {
+        getNeighbors(index).forEach(i => {
+          const neighbor = cells[i];
+          if (!neighbor.classList.contains('revealed') && !neighbor.classList.contains('flagged')) {
+            neighbor.click();
+          }
+        });
+      }
+      
+      checkWin();
+    }
+    
+    function flag(e) {
+      e.preventDefault();
+      if (gameOver) return;
+      
+      const cell = e.target;
+      if (cell.classList.contains('revealed')) return;
+      
+      if (cell.classList.contains('flagged')) {
+        cell.classList.remove('flagged');
+        cell.textContent = '';
+        flags--;
+      } else {
+        cell.classList.add('flagged');
+        cell.textContent = '🚩';
+        flags++;
+      }
+      
+      mineCountDisplay.textContent = `Mines: ${minesCount - flags}`;
+    }
+    
+    function checkWin() {
+      if (revealed === size * size - minesCount) {
+        clearInterval(timerInterval);
+        gameOver = true;
+        alert('You won!');
+      }
+    }
+    
+    function revealAllMines() {
+      minePositions.forEach(i => {
+        const cell = cells[i];
+        if (!cell.classList.contains('revealed')) {
+          cell.classList.add('revealed', 'mine');
+          cell.textContent = '💣';
+        }
+      });
+    }
+    
+    newGameButton.addEventListener('click', init);
+    
+    // Initialize the game
+    init();
+  </script>
+</body>
+</html>
